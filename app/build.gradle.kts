@@ -1,14 +1,15 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.devtools.ksp")
 }
 
 android {
-    namespace  = "com.example.ch06"
+    namespace  = "com.example.ch07"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.ch06"
+        applicationId = "com.example.ch07"
         minSdk        = 24
         targetSdk     = 34
         versionCode   = 1
@@ -44,6 +45,12 @@ android {
     }
 }
 
+// Room menulis file JSON skema tiap versi database ke app/schemas/.
+// Berguna untuk memverifikasi migration dan untuk CI.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.04.01")
     implementation(composeBom)
@@ -63,6 +70,19 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
+    // Room + KSP (Chapter 7)
+    val roomVersion = "2.6.1"
+    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")     // coroutines & Flow
+    ksp("androidx.room:room-compiler:$roomVersion")           // code generation
+
+    // TypeConverter List<String> <-> JSON (Tugas 4)
+    implementation("com.google.code.gson:gson:2.10.1")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // Unit test JVM (ViewModel, util, converter)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
 }

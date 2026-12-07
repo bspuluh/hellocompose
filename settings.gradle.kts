@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Ch06MVVM"
+rootProject.name = "Ch07CatatanKu"
 include(":app")
