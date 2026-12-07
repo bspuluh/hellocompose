@@ -7,18 +7,23 @@ plugins {
 }
 
 android {
-    namespace  = "com.example.ch11"
+    namespace  = "com.example.ch12"
     compileSdk = 34
 
     defaultConfig {
         // WAJIB sama dengan package name aplikasi Android di Firebase Console
-        applicationId = "com.example.ch11"
+        applicationId = "com.example.ch12"
         minSdk        = 24
         targetSdk     = 34
         versionCode   = 1
         versionName   = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // true -> Auth, Firestore, dan Storage diarahkan ke Firebase Emulator Suite
+        // di komputer (tanpa paket Blaze). Diatur di gradle.properties.
+        val useEmulator = providers.gradleProperty("catatanku.useFirebaseEmulator").orNull == "true"
+        buildConfigField("boolean", "USE_FIREBASE_EMULATOR", useEmulator.toString())
     }
 
     buildTypes {
@@ -39,6 +44,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.11"
@@ -81,6 +87,28 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     // Task.await(): mengubah Task Firebase menjadi suspend function
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+
+    // Chapter 12: berkas biner (foto profil) di Cloud Storage for Firebase
+    implementation("com.google.firebase:firebase-storage")
+
+    // Chapter 12: kamera di dalam aplikasi (preview live + ambil foto)
+    val cameraxVersion = "1.3.4"
+    implementation("androidx.camera:camera-core:$cameraxVersion")
+    implementation("androidx.camera:camera-camera2:$cameraxVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+    implementation("androidx.camera:camera-view:$cameraxVersion")
+    // ListenableFuture.await(): seperti Task.await() pada Firebase.
+    // Guava sudah ikut lewat Firebase, tetapi hanya saat runtime; di sini
+    // dibuat terlihat saat compile (versi sama, jadi APK tidak bertambah).
+    implementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
+    implementation("com.google.guava:guava:32.0.1-android")
+
+    // Chapter 12: membaca orientasi foto (EXIF) sebelum dikompres
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    // Coil (Chapter 9): menampilkan preview lokal (content://, file://) dan URL Storage
+    implementation("io.coil-kt.coil3:coil-compose:3.0.4")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
 
     // Google Sign-In lewat Credential Manager (Tugas 5)
     implementation("androidx.credentials:credentials:1.3.0")
