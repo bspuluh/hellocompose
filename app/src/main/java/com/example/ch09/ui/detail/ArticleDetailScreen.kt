@@ -111,7 +111,8 @@ private fun ArticleDetailContent(
             article.content?.takeIf { it != article.description }?.let {
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "$it…",
+                    // NewsAPI kadang sudah menambah "…" sendiri; jangan digandakan
+                    text = if (it.endsWith("…") || it.endsWith("...")) it else "$it…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
