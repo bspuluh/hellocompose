@@ -66,8 +66,8 @@ selesai, sehingga daftar itu **kosong** saat kamu selesai.
 
 | ID | File | Yang harus dikerjakan |
 |---|---|---|
-| [ ] **T2.1** | `ui/profile/ProfileRoute.kt` | `rememberLauncherForActivityResult(PickVisualMedia())` → `onPhotoSelected(uri.toString())`; isi `launchPicker` |
-| [ ] **T2.2** | `ui/profile/ProfileViewModel.kt` | `onPhotoSelected()`: simpan ke `SavedStateHandle` + tampilkan preview, **belum** upload |
+| [x] **T2.1** | `ui/profile/ProfileRoute.kt` | `rememberLauncherForActivityResult(PickVisualMedia())` → `onPhotoSelected(uri.toString())`; isi `launchPicker` |
+| [x] **T2.2** | `ui/profile/ProfileViewModel.kt` | `onPhotoSelected()`: simpan ke `SavedStateHandle` + tampilkan preview, **belum** upload |
 
 Setelah T2.1–T2.2, foto dari galeri dan dari kamera tampil sebagai preview.
 Perhatikan: **tidak ada dialog izin** untuk galeri.
@@ -76,9 +76,9 @@ Perhatikan: **tidak ada dialog izin** untuk galeri.
 
 | ID | File | Yang harus dikerjakan |
 |---|---|---|
-| [ ] **T3.1** | `AndroidManifest.xml` | `<uses-permission CAMERA>` + `<uses-feature camera.any required=false>` |
-| [ ] **T3.2** | `util/CameraPermission.kt` | `cameraClickAction()` dan `permissionResultAction()` (fungsi murni, diuji) |
-| [ ] **T3.3** | `ui/profile/ProfileRoute.kt` | Launcher `RequestPermission()`, lalu `onTakePhoto` memakai `cameraClickAction` |
+| [x] **T3.1** | `AndroidManifest.xml` | `<uses-permission CAMERA>` + `<uses-feature camera.any required=false>` |
+| [x] **T3.2** | `util/CameraPermission.kt` | `cameraClickAction()` dan `permissionResultAction()` (fungsi murni, diuji) |
+| [x] **T3.3** | `ui/profile/ProfileRoute.kt` | Launcher `RequestPermission()`, lalu `onTakePhoto` memakai `cameraClickAction` |
 
 Kondisi awal: tombol **Kamera** membuka layar kamera, yang langsung menutup
 lagi karena izin tidak ada (`CameraRoute` memeriksa ulang izin). Sebelum T3.1,
@@ -102,12 +102,12 @@ Ketuk Kamera ─▶ sudah diizinkan? ──ya──▶ buka kamera
 
 | ID | File | Yang harus dikerjakan |
 |---|---|---|
-| [ ] **T4.1** | `util/ImageMath.kt` | `calculateInSampleSize()`: pangkat 2 terbesar, sisi terpendek tetap ≥ 400 |
-| [ ] **T4.2** | `data/photo/AndroidImageCompressor.kt` | Dekode dua tahap (`inJustDecodeBounds` → `inSampleSize`), perkecil ke 400 px, putar sesuai EXIF, JPEG 80 |
-| [ ] **T4.3** | `data/photo/FirebasePhotoStorage.kt` | `callbackFlow` atas `putBytes()`: progres → `Progress`, selesai → `Done(downloadUrl)`, `awaitClose { task.cancel() }` |
-| [ ] **T4.4** | `ui/profile/ProfileViewModel.kt` | `upload()`: kompres → kumpulkan Flow upload → simpan URL |
-| [ ] **T4.5** | `data/profile/FirestoreProfileRepository.kt` | `updatePhotoUrl()`: `set(..., SetOptions.merge())` **tanpa** `await()` |
-| [ ] **T4.6** | `storage.rules`, `firestore.rules` | Storage: hanya pemilik, < 1 MB, `image/jpeg`. Firestore: aturan `users/{userId}` + `isValidProfile()` |
+| [x] **T4.1** | `util/ImageMath.kt` | `calculateInSampleSize()`: pangkat 2 terbesar, sisi terpendek tetap ≥ 400 |
+| [x] **T4.2** | `data/photo/AndroidImageCompressor.kt` | Dekode dua tahap (`inJustDecodeBounds` → `inSampleSize`), perkecil ke 400 px, putar sesuai EXIF, JPEG 80 |
+| [x] **T4.3** | `data/photo/FirebasePhotoStorage.kt` | `callbackFlow` atas `putBytes()`: progres → `Progress`, selesai → `Done(downloadUrl)`, `awaitClose { task.cancel() }` |
+| [x] **T4.4** | `ui/profile/ProfileViewModel.kt` | `upload()`: kompres → kumpulkan Flow upload → simpan URL |
+| [x] **T4.5** | `data/profile/FirestoreProfileRepository.kt` | `updatePhotoUrl()`: `set(..., SetOptions.merge())` **tanpa** `await()` |
+| [x] **T4.6** | `storage.rules`, `firestore.rules` | Storage: hanya pemilik, < 1 MB, `image/jpeg`. Firestore: aturan `users/{userId}` + `isValidProfile()` |
 
 Publish rules: salin ke **Console → Storage → Rules** dan **Firestore → Rules**,
 atau `firebase deploy --only storage,firestore:rules`.
@@ -178,15 +178,15 @@ checklist di bawah.
 
 ### Dianggap selesai jika semua ini benar
 
-- [ ] Galeri: pilih foto **tanpa dialog izin** → preview → **Unggah** → progres
+- [x] Galeri: pilih foto **tanpa dialog izin** → preview → **Unggah** → progres
       0–100% → avatar di daftar catatan berubah.
-- [ ] Kamera, pertama kali: dialog sistem muncul **setelah** tombol Kamera diketuk.
-- [ ] Tolak sekali → Snackbar menawarkan galeri. Ketuk Kamera lagi → **dialog alasan**.
-- [ ] Tolak lagi → ketuk Kamera → dialog **Buka Pengaturan** → aktifkan → kamera terbuka.
-- [ ] Teks kompresi menunjukkan hasil **< 100 KB**; berkas di Console → Storage juga < 100 KB.
+- [x] Kamera, pertama kali: dialog sistem muncul **setelah** tombol Kamera diketuk.
+- [x] Tolak sekali → Snackbar menawarkan galeri. Ketuk Kamera lagi → **dialog alasan**.
+- [x] Tolak lagi → ketuk Kamera → dialog **Buka Pengaturan** → aktifkan → kamera terbuka.
+- [x] Teks kompresi menunjukkan hasil **< 100 KB**; berkas di Console → Storage juga < 100 KB.
 - [ ] Mode pesawat → Unggah → ±30 detik kemudian pesan error + tombol **Coba lagi**; online → berhasil.
-- [ ] Firestore → Data: `users/{uid}` hanya berisi `photoUrl` dan `photoUpdatedAt`.
-- [ ] Rules Playground Storage: `create` ke `users/<UID_A>/profile.jpg` sebagai akun B → **Denied**.
+- [x] Firestore → Data: `users/{uid}` hanya berisi `photoUrl` dan `photoUpdatedAt`.
+- [x] Rules Playground Storage: `create` ke `users/<UID_A>/profile.jpg` sebagai akun B → **Denied**.
 - [ ] Jendela TODO kosong; `./gradlew testDebugUnitTest` hijau semua (**81** tes).
 
 **Pengumpulan:** push ke branch `pertemuan-12` → kumpulkan link di LMS sebelum
@@ -197,25 +197,91 @@ Rules Playground (perkecil dulu; jangan commit gambar besar).
 
 ## Laporan (Tugas 5)
 
-> Isi bagian ini. Hapus teks petunjuk dalam tanda kurung.
+Ben Majesty Adrah Nesta · 01082240016 · S1 Informatika
+
+> Dijalankan di emulator Android (API 35) dengan **Firebase Emulator Suite**
+> (Auth 9099, Firestore 8080, Storage 9199), karena Cloud Storage butuh paket
+> Blaze. Karena itu T1 (daftar app di Console + aktifkan Storage) diganti emulator,
+> dan aplikasi dibangun dengan `-Pcatatanku.useFirebaseEmulator=true`.
+> T6 (Tantangan) tidak dikerjakan; tes: **78/81 hijau**, 3 merah = tes `centerSquare` (T6.1).
 
 ### Alur izin kamera aplikasiku
 
 ```
-(Gambar alurmu di sini, mulai dari "pengguna mengetuk Kamera" sampai semua
- kemungkinan akhir: kamera terbuka, Snackbar galeri, dialog Pengaturan.
- Sebutkan fungsi/kontrak yang menangani tiap langkah.)
+Pengguna mengetuk "Kamera"  (ProfileRoute → onTakePhoto)
+        │
+        ▼
+cameraClickAction(isGranted = context.hasCameraPermission(),
+                  shouldShowRationale = context.shouldShowCameraRationale())
+        │
+        ├─ isGranted ───────────────▶ OpenCamera → layar CameraX terbuka
+        │
+        ├─ shouldShowRationale ─────▶ ShowRationale → dialog "Izinkan akses kamera?"
+        │                                ├─ "Pakai galeri" → launchPicker() (Photo Picker)
+        │                                └─ "Lanjutkan" → permissionLauncher.launch(CAMERA)
+        │
+        └─ lainnya (pertama kali) ──▶ RequestPermission → permissionLauncher.launch(CAMERA)
+                                              │  (kontrak ActivityResultContracts.RequestPermission)
+                                              ▼
+                     dialog sistem Android: Allow / Don't allow
+                                              │
+                                              ▼
+            permissionResultAction(granted, shouldShowRationale)   (callback launcher)
+                    ├─ granted ───────────────▶ OpenCamera → kamera terbuka
+                    ├─ ditolak, rationale=true ▶ ShowDenied → viewModel.onCameraPermissionDenied()
+                    │                               → Snackbar "Izin kamera ditolak. Kamu tetap
+                    │                                 bisa memilih foto dari galeri."
+                    └─ ditolak, rationale=false ▶ OpenSettings → dialog "Buka Pengaturan"
+                       (ditolak permanen)            → Intent ACTION_APPLICATION_DETAILS_SETTINGS
+                                                     → pengguna aktifkan Kamera → kembali →
+                                                       ketuk Kamera → isGranted → OpenCamera
 ```
+
+Diuji di emulator: tolak pertama → Snackbar; ketuk lagi → dialog alasan;
+Lanjutkan → tolak kedua → dialog **Buka Pengaturan** → halaman info aplikasi →
+izin Kamera diaktifkan → ketuk Kamera → kamera terbuka. Izin **tidak** diminta
+saat aplikasi dibuka, hanya ketika tombol Kamera diketuk.
 
 ### Mengapa galeri tidak membutuhkan izin?
 
-(Jelaskan dengan kata-katamu sendiri: delegasi, Photo Picker, content URI dan
-izin sementara, serta perbandingan dengan `READ_MEDIA_IMAGES`.)
+Aplikasi tidak membaca galeri sendiri; tugas itu **didelegasikan** ke sistem
+lewat **Photo Picker** (`ActivityResultContracts.PickVisualMedia`). Picker
+berjalan di proses sistem, jadi pengguna yang memilih fotonya, dan aplikasi
+hanya menerima **satu `content://` URI** untuk foto yang dipilih. URI itu membawa
+**izin baca sementara** khusus berkas itu (berlaku selama aktivitas/proses masih
+hidup), sehingga tidak perlu izin apa pun di manifest.
+
+Bandingkan dengan `READ_MEDIA_IMAGES` (dulu `READ_EXTERNAL_STORAGE`): izin itu
+memberi akses ke **semua** foto di perangkat, harus diminta lewat dialog
+runtime, dan membuat pengguna curiga ("kenapa aplikasi catatan mau lihat semua
+fotoku?"). Photo Picker mengikuti prinsip *least privilege*: akses seminimal
+mungkin, hanya ke yang dipilih. Di emulator terbukti picker langsung terbuka
+tanpa dialog izin.
 
 ### Hasil kompresi
 
-(Tulis contoh: resolusi asli, perkiraan memori jika didekode utuh, ukuran
-berkas setelah kompres.)
+| | Nilai |
+|---|---|
+| Foto asli | 4000 × 3000 px (JPEG uji) |
+| Memori jika didekode utuh (ARGB_8888, 4 byte/px) | 4000·3000·4 ≈ **45,8 MB** |
+| Dekode tahap 2 (`inSampleSize = 4`) | 1000 × 750 ≈ 2,9 MB |
+| Setelah diperkecil + JPEG kualitas 80 | **400 × 300, 13 KB** (teks di aplikasi) |
+| Berkas di Storage `users/{uid}/profile.jpg` | **14.130 byte**, `image/jpeg` (< 100 KB) |
+
+Dokumen Firestore `users/{uid}` hanya berisi `photoUrl` dan `photoUpdatedAt`.
+
+### Uji rules dan offline
+
+- **Storage rules** (Emulator tidak punya Rules Playground, jadi diuji dengan
+  token ID akun B lewat REST emulator):
+  B tulis `users/<UID_A>/profile.jpg` → **403 Denied**; B tulis
+  `users/<UID_B>/profile.jpg` (JPEG 20 KB) → 200; `image/png` → 403;
+  > 1 MB → 403; B baca foto A → 403.
+- **Mode pesawat:** upload tertahan di "Mengunggah 0%" dengan tombol
+  *Batalkan upload*; Logcat SDK menulis `network unavailable, sleeping`. Di
+  emulator, SDK tetap menunggu (> 2 menit) dan **tidak** melempar error setelah
+  30 detik walau `maxUploadRetryTimeMillis = 30_000`. Setelah online lagi,
+  upload **otomatis lanjut dan berhasil dalam ±5 detik** ("Foto profil diperbarui").
 
 ---
 
