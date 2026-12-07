@@ -42,6 +42,7 @@ class NoteEditViewModelTest {
         assertEquals("Rencana", saved.title)
         assertEquals("isi", saved.content)
         assertEquals(5_000L, saved.createdAt)
+        assertEquals("catatan baru: updatedAt = waktu dibuat", 5_000L, saved.updatedAt)
         assertTrue(vm.uiState.value.isSaved)
     }
 
@@ -62,6 +63,7 @@ class NoteEditViewModelTest {
         assertEquals("Baru", saved.title)
         assertEquals("createdAt tidak boleh tereset", 1_000L, saved.createdAt)
         assertTrue("isPinned tidak boleh tereset", saved.isPinned)
+        assertEquals("updatedAt diperbarui saat edit", 9_000L, saved.updatedAt)
     }
 
     @Test fun `catatan yang tidak ditemukan menampilkan pesan`() = runTest {

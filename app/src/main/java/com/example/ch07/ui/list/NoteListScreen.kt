@@ -20,9 +20,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -38,12 +46,33 @@ fun NoteListScreen(
     onAddNote: () -> Unit,
     onEditNote: (Int) -> Unit,
     onDeleteNote: (NoteEntity) -> Unit,
-    onTogglePin: (NoteEntity) -> Unit
-    // TODO [T2.3] Tambah onUndoDelete dan onUndoDismissed; SnackbarHostState +
-    //   LaunchedEffect(uiState.recentlyDeleted): "Catatan dihapus" dengan tombol Batalkan.
+    onTogglePin: (NoteEntity) -> Unit,
+    onUndoDelete: () -> Unit,
+    onUndoDismissed: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    // rememberUpdatedState: efek di bawah selalu memanggil callback terbaru
+    val latestOnUndo by rememberUpdatedState(onUndoDelete)
+    val latestOnDismissed by rememberUpdatedState(onUndoDismissed)
+
+    // Setiap ada catatan baru yang dihapus, tampilkan Snackbar dengan "Batalkan".
+    // Key = recentlyDeleted: hapus catatan lain akan memulai Snackbar baru.
+    LaunchedEffect(uiState.recentlyDeleted) {
+        if (uiState.recentlyDeleted == null) return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = "Catatan dihapus",
+            actionLabel = "Batalkan",
+            duration = SnackbarDuration.Short
+        )
+        when (result) {
+            SnackbarResult.ActionPerformed -> latestOnUndo()
+            SnackbarResult.Dismissed -> latestOnDismissed()
+        }
+    }
+
     Scaffold(
         topBar = { TopAppBar(title = { Text("CatatanKu") }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddNote) {
                 Icon(Icons.Filled.Add, contentDescription = "Tambah catatan")
@@ -78,7 +107,9 @@ fun NoteListScreen(
                 uiState.notes.isEmpty() -> CenteredMessage(emptyMessage(uiState))
 
                 else -> {
-                    // TODO [T3.5] Hitung `now` dan teruskan ke NoteCard.
+                    // Diambil ulang setiap daftar berubah (simpan, hapus, pin),
+                    // jadi "Diubah baru saja" langsung benar setelah menyimpan.
+                    val now = remember(uiState.notes) { System.currentTimeMillis() }
                     LazyColumn(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -86,6 +117,7 @@ fun NoteListScreen(
                         items(uiState.notes, key = { it.id }) { note ->
                             NoteCard(
                                 note = note,
+                                now = now,
                                 onClick = { onEditNote(note.id) },
                                 onDelete = { onDeleteNote(note) },
                                 onTogglePin = { onTogglePin(note) }

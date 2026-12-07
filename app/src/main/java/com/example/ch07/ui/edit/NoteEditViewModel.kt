@@ -71,7 +71,6 @@ class NoteEditViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
 
-            // TODO [T3.4] Isi/perbarui `updatedAt = now` (catatan baru DAN edit).
             // TODO [T4.5] Urai tagsText dengan parseTags() lalu simpan ke `tags`.
             val now = clock()
             val existing = original
@@ -80,14 +79,17 @@ class NoteEditViewModel(
                     NoteEntity(
                         title = current.title.trim(),
                         content = current.content.trim(),
-                        createdAt = now
+                        createdAt = now,
+                        updatedAt = now
                     )
                 )
             } else {
                 repository.updateNote(
                     existing.copy(
                         title = current.title.trim(),
-                        content = current.content.trim()
+                        content = current.content.trim(),
+                        // Isi berubah -> waktu diubah ikut diperbarui
+                        updatedAt = now
                     )
                 )
             }

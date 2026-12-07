@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -80,5 +81,51 @@ class NoteListViewModelTest {
 
         assertEquals(listOf("A", "B"), vm.uiState.value.notes.map { it.title })
         assertTrue(vm.uiState.value.notes.first().isPinned)
+    }
+
+    // ---- Tugas 2: undo hapus ----
+
+    @Test fun `hapus lalu batalkan mengembalikan catatan yang sama`() = runTest {
+        val target = note(5, "Penting", "isi", pinned = true)
+        val repo = FakeNoteRepository(listOf(target, note(6, "Lain")))
+        val vm = NoteListViewModel(repo)
+        start(vm)
+
+        vm.deleteNote(target); runCurrent()
+        assertEquals(target, vm.uiState.value.recentlyDeleted)
+        assertEquals(listOf(6), repo.current.map { it.id })
+
+        vm.undoDelete(); runCurrent()
+        assertNull(vm.uiState.value.recentlyDeleted)
+        assertTrue("id, isi, dan pin ikut kembali", target in repo.current)
+        assertEquals(listOf("Penting", "Lain"), vm.uiState.value.notes.map { it.title })
+    }
+
+    @Test fun `snackbar hilang tanpa batalkan - hapus permanen`() = runTest {
+        val target = note(1, "A")
+        val repo = FakeNoteRepository(listOf(target))
+        val vm = NoteListViewModel(repo)
+        start(vm)
+
+        vm.deleteNote(target); runCurrent()
+        vm.onUndoDismissed(); runCurrent()
+        vm.undoDelete(); runCurrent()   // tidak ada yang bisa dibatalkan lagi
+
+        assertNull(vm.uiState.value.recentlyDeleted)
+        assertTrue(repo.current.isEmpty())
+    }
+
+    // ---- Tugas 3: updatedAt ----
+
+    @Test fun `menyematkan tidak mengubah updatedAt`() = runTest {
+        val n = NoteEntity(1, "A", "", createdAt = 100L, updatedAt = 500L)
+        val repo = FakeNoteRepository(listOf(n))
+        val vm = NoteListViewModel(repo)
+        start(vm)
+
+        vm.togglePin(n); runCurrent()
+
+        assertTrue(repo.current.single().isPinned)
+        assertEquals(500L, repo.current.single().updatedAt)
     }
 }

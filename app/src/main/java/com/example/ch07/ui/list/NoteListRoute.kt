@@ -30,7 +30,8 @@ fun NoteListRoute(
         onAddNote = onAddNote,
         onEditNote = onEditNote,
         onDeleteNote = viewModel::deleteNote,
-        onTogglePin = viewModel::togglePin
-        // TODO [T2.4] Teruskan viewModel::undoDelete dan viewModel::onUndoDismissed.
+        onTogglePin = viewModel::togglePin,
+        onUndoDelete = viewModel::undoDelete,
+        onUndoDismissed = viewModel::onUndoDismissed
     )
 }

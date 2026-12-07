@@ -22,7 +22,8 @@ data class NoteListUiState(
     val isLoading: Boolean = false,
     val notes: List<NoteEntity> = emptyList(),
     val query: String = "",
-    // TODO [T2.1] Tambah `recentlyDeleted: NoteEntity? = null`.
+    // Catatan yang baru saja dihapus; selama tidak null, Snackbar "Batalkan" tampil
+    val recentlyDeleted: NoteEntity? = null,
     // TODO [T4.6] Tambah `availableTags` dan `selectedTag`.
     val errorMessage: String? = null
 ) {
@@ -39,7 +40,7 @@ class NoteListViewModel(
 
     // Teks yang sedang diketik (langsung tampil di TextField)
     private val queryText = MutableStateFlow("")
-    // TODO [T2.2] Simpan `recentlyDeleted` sebagai MutableStateFlow dan masukkan ke combine.
+    private val recentlyDeleted = MutableStateFlow<NoteEntity?>(null)
     private val loadError = MutableStateFlow<String?>(null)
 
     // Query ke database ditunda 300 ms setelah pengguna berhenti mengetik
@@ -58,15 +59,17 @@ class NoteListViewModel(
         }
 
     // UiState DITURUNKAN dari beberapa sumber (pola Chapter 6): hasil Room,
-    // teks query, dan error.
+    // teks query, catatan yang baru dihapus, dan error.
     val uiState: StateFlow<NoteListUiState> = combine(
         searchResults,
         queryText,
+        recentlyDeleted,
         loadError
-    ) { results, query, error ->
+    ) { results, query, deleted, error ->
         NoteListUiState(
             notes = results,
             query = query,
+            recentlyDeleted = deleted,
             errorMessage = error
         )
     }.stateIn(
@@ -81,12 +84,26 @@ class NoteListViewModel(
 
     // TODO [T4.6] onTagSelected(tag): ketuk tag aktif = lepas filter.
 
-    // TODO [T2.2] Setelah menghapus, isi recentlyDeleted; tambah undoDelete()
-    //   (masukkan kembali catatan yang SAMA, id ikut kembali) dan onUndoDismissed().
+    // Hapus dulu dari database, lalu ingat catatannya supaya bisa dibatalkan
     fun deleteNote(note: NoteEntity) {
         viewModelScope.launch {
             repository.deleteNote(note)
+            recentlyDeleted.value = note
         }
+    }
+
+    // "Batalkan": masukkan kembali objek yang SAMA. Karena id-nya ikut dan DAO
+    // memakai REPLACE, catatan kembali persis seperti sebelum dihapus
+    // (isi, status pin, createdAt, posisi di daftar).
+    fun undoDelete() {
+        val note = recentlyDeleted.value ?: return
+        recentlyDeleted.value = null
+        viewModelScope.launch { repository.insertNote(note) }
+    }
+
+    // Snackbar hilang tanpa "Batalkan": hapusnya jadi permanen
+    fun onUndoDismissed() {
+        recentlyDeleted.value = null
     }
 
     fun togglePin(note: NoteEntity) {

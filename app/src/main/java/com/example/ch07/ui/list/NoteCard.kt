@@ -23,11 +23,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ch07.data.NoteEntity
+import com.example.ch07.util.formatRelativeTime
 
 @Composable
 fun NoteCard(
     note: NoteEntity,
-    // TODO [T3.5] Tambah parameter `now: Long`.
+    // Waktu "sekarang" dari luar, supaya NoteCard tetap fungsi murni dari input
+    now: Long,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     onTogglePin: () -> Unit
@@ -69,7 +71,12 @@ fun NoteCard(
                     )
                 }
                 // TODO [T4.8] Tampilkan tag (#kuliah  #ide).
-                // TODO [T3.5] Tampilkan "Diubah ..." memakai formatRelativeTime(now, note.updatedAt).
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Diubah ${formatRelativeTime(now, note.updatedAt)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Column {
                 IconButton(onClick = onTogglePin) {
