@@ -25,7 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.hellocompose.ch03.Pertemuan3Screen
+import com.example.hellocompose.ch04.Pertemuan4Screen
 import com.example.hellocompose.ui.theme.HelloComposeTheme
 
 class MainActivity : ComponentActivity() {
@@ -36,7 +36,8 @@ class MainActivity : ComponentActivity() {
             HelloComposeTheme {
                 // Pertemuan 1: ProfileScreen()
                 // Pertemuan 2: Pertemuan2Screen()
-                Pertemuan3Screen()
+                // Pertemuan 3: Pertemuan3Screen()
+                Pertemuan4Screen()
             }
         }
     }
