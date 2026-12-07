@@ -11,6 +11,7 @@ import com.example.ch10.data.model.OfflineInfo
 import com.example.ch10.data.remote.NewsApiService
 import com.example.ch10.data.remote.dto.NewsResponseDto
 import com.example.ch10.util.Clock
+import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
 // Kunci cache untuk hasil pencarian terakhir (bukan nama kategori NewsAPI)
@@ -27,8 +28,9 @@ interface NewsRepository {
 //  - Berhasil -> simpan ke Room, tampilkan data baru.
 //  - Gagal    -> tampilkan cache Room + info "offline"; jika cache kosong, gagal.
 //
-// TODO [T1.5] Tambahkan @Inject constructor agar Hilt tahu cara membuat class ini.
-class NewsRepositoryImpl(
+// T1.5: @Inject constructor -> Hilt tahu cara membuat class ini
+// (api, dao, dan clock disediakan oleh module di package di/).
+class NewsRepositoryImpl @Inject constructor(
     private val api: NewsApiService,
     private val dao: ArticleDao,
     private val clock: Clock

@@ -1,6 +1,8 @@
 package com.example.ch10.ui.news
 
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.example.ch10.data.NewsRepository
 import com.example.ch10.data.model.Article
@@ -34,8 +36,9 @@ data class NewsUiState(
     val isSearching: Boolean get() = query.isNotBlank()
 }
 
-// TODO [T1.6] Tandai dengan @HiltViewModel dan tambahkan @Inject constructor.
-class NewsViewModel(
+// T1.6: Hilt yang membuat ViewModel ini; factory manual tidak diperlukan.
+@HiltViewModel
+class NewsViewModel @Inject constructor(
     private val repository: NewsRepository
 ) : ViewModel() {
 

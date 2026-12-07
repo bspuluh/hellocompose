@@ -2,28 +2,17 @@ package com.example.ch10.ui.news
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.ch10.MainApplication
 import com.example.ch10.data.model.Article
 
 // Route: satu-satunya bagian yang tahu soal ViewModel dan Context
 @Composable
 fun NewsRoute(
-    onArticleClick: (Article) -> Unit
+    onArticleClick: (Article) -> Unit,
+    // T1.7: Hilt yang membuat NewsViewModel beserta seluruh dependency-nya
+    viewModel: NewsViewModel = hiltViewModel()
 ) {
-    // TODO [T1.7] Ganti seluruh factory ini dengan hiltViewModel()
-    //  (androidx.hilt.navigation.compose.hiltViewModel).
-    val app = LocalContext.current.applicationContext as MainApplication
-
-    val viewModel: NewsViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer { NewsViewModel(app.container.newsRepository) }
-        }
-    )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     NewsScreen(

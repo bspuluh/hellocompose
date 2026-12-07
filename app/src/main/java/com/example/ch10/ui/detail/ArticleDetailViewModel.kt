@@ -2,6 +2,8 @@ package com.example.ch10.ui.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.example.ch10.ARG_ARTICLE_URL
 import com.example.ch10.data.NewsRepository
@@ -24,8 +26,9 @@ data class ArticleDetailUiState(
 // articleUrl dibaca dari SavedStateHandle: Navigation otomatis memasukkan
 // argumen route ke sana. Hilt juga meng-inject SavedStateHandle ke setiap
 // @HiltViewModel, jadi constructor ini tidak perlu diubah.
-// TODO [T1.6] Tandai dengan @HiltViewModel dan tambahkan @Inject constructor.
-class ArticleDetailViewModel(
+// T1.6: @HiltViewModel + @Inject constructor. SavedStateHandle disediakan Hilt.
+@HiltViewModel
+class ArticleDetailViewModel @Inject constructor(
     private val repository: NewsRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
