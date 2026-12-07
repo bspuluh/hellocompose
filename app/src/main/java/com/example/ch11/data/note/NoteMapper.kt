@@ -13,8 +13,15 @@ const val FIELD_TAGS = "tags"
 
 // id tidak disimpan di dalam dokumen: id adalah nama dokumen itu sendiri.
 // hasPendingWrites juga tidak: itu status cache di perangkat.
-// TODO [T3.1] Kembalikan mapOf(FIELD_TITLE to title, ...) untuk keenam field di atas.
-fun Note.toFirestoreMap(): Map<String, Any> = TODO("T3.1 toFirestoreMap")
+// T3.1
+fun Note.toFirestoreMap(): Map<String, Any> = mapOf(
+    FIELD_TITLE to title,
+    FIELD_CONTENT to content,
+    FIELD_CREATED_AT to createdAt,
+    FIELD_UPDATED_AT to updatedAt,
+    FIELD_IS_PINNED to isPinned,
+    FIELD_TAGS to tags
+)
 
 // Skema Firestore fleksibel: dokumen lama bisa saja tidak punya field baru.
 // Karena tidak ada migration seperti Room, pembaca harus memberi nilai default.
@@ -23,15 +30,18 @@ fun noteFromMap(
     data: Map<String, Any?>,
     hasPendingWrites: Boolean = false
 ): Note {
-    // TODO [T3.1] Baca setiap field dengan aman, lalu kembalikan Note(id = id, ...):
-    //   title/content : data[FIELD_TITLE] as? String ?: ""
-    //   createdAt     : (data[FIELD_CREATED_AT] as? Number)?.toLong() ?: 0L
-    //   updatedAt     : sama, tetapi default-nya createdAt
-    //   isPinned      : data[FIELD_IS_PINNED] as? Boolean ?: false
-    //   tags          : (data[FIELD_TAGS] as? List<*>)?.filterIsInstance<String>().orEmpty()
-    //   hasPendingWrites dari parameter.
-    // Gunakan "as?" (bukan "as"): dokumen yang rusak tidak boleh membuat aplikasi crash.
-    TODO("T3.1 noteFromMap")
+    // T3.1: "as?" bukan "as" -> dokumen rusak/field hilang tidak membuat crash
+    val createdAt = (data[FIELD_CREATED_AT] as? Number)?.toLong() ?: 0L
+    return Note(
+        id = id,
+        title = data[FIELD_TITLE] as? String ?: "",
+        content = data[FIELD_CONTENT] as? String ?: "",
+        createdAt = createdAt,
+        updatedAt = (data[FIELD_UPDATED_AT] as? Number)?.toLong() ?: createdAt,
+        isPinned = data[FIELD_IS_PINNED] as? Boolean ?: false,
+        tags = (data[FIELD_TAGS] as? List<*>)?.filterIsInstance<String>().orEmpty(),
+        hasPendingWrites = hasPendingWrites
+    )
 }
 
 // Sudah disediakan. Firestore mengurutkan berdasarkan createdAt. Catatan yang disematkan

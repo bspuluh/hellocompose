@@ -39,10 +39,21 @@ class RegisterViewModel @Inject constructor(
 
     // Registrasi berhasil = langsung login, sehingga navigasi juga mengikuti authState
     fun register() {
-        // TODO [T2.3] Sama seperti LoginViewModel.login():
-        //   1. abaikan jika isLoading;
-        //   2. validateRegistration(email, password, confirmPassword) -> errorMessage + return;
-        //   3. viewModelScope.launch { isLoading = true -> authRepository.register(email.trim(), password)
-        //      -> isLoading = false, errorMessage = result.exceptionOrNull()?.message }
+        // T2.3
+        val state = _uiState.value
+        if (state.isLoading) return
+
+        val error = validateRegistration(state.email, state.password, state.confirmPassword)
+        if (error != null) {
+            _uiState.update { it.copy(errorMessage = error) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val result = authRepository.register(state.email.trim(), state.password)
+            _uiState.update {
+                it.copy(isLoading = false, errorMessage = result.exceptionOrNull()?.message)
+            }
+        }
     }
 }

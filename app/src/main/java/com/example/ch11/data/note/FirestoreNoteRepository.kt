@@ -44,51 +44,51 @@ class FirestoreNoteRepository @Inject constructor(
         .distinctUntilChanged()
         .flatMapLatest { uid -> if (uid == null) flowOf(emptyList()) else notesSnapshots(uid) }
 
-    // TODO [T3.2] Ganti flowOf(emptyList()) dengan callbackFlow + snapshot listener:
-    //   callbackFlow {
-    //       val registration = notesOf(uid)
-    //           .orderBy(FIELD_CREATED_AT, Query.Direction.DESCENDING)
-    //           .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
-    //               if (error != null) {
-    //                   close(NoteAccessException(firestoreErrorMessage(error), error))
-    //                   return@addSnapshotListener
-    //               }
-    //               val notes = snapshot?.documents.orEmpty().map { doc ->
-    //                   noteFromMap(doc.id, doc.data.orEmpty(), doc.metadata.hasPendingWrites())
-    //               }
-    //               trySend(sortNotes(notes))
-    //           }
-    //       awaitClose { registration.remove() }       // lepas listener: cegah memory leak
-    //   }
+    // T3.2: snapshot listener -> Flow. Setiap perubahan di server (atau di cache
+    // lokal) langsung memancarkan daftar baru: real-time.
     // MetadataChanges.INCLUDE: listener juga dipanggil saat server MENGONFIRMASI
     // penulisan, sehingga tanda "Menunggu sinkron" di kartu bisa hilang.
-    @Suppress("UNUSED_PARAMETER")
-    private fun notesSnapshots(uid: String): Flow<List<Note>> = flowOf(emptyList())
+    private fun notesSnapshots(uid: String): Flow<List<Note>> = callbackFlow {
+        val registration = notesOf(uid)
+            .orderBy(FIELD_CREATED_AT, Query.Direction.DESCENDING)
+            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    close(NoteAccessException(firestoreErrorMessage(error), error))
+                    return@addSnapshotListener
+                }
+                val notes = snapshot?.documents.orEmpty().map { doc ->
+                    noteFromMap(doc.id, doc.data.orEmpty(), doc.metadata.hasPendingWrites())
+                }
+                trySend(sortNotes(notes))
+            }
+        awaitClose { registration.remove() }       // lepas listener: cegah memory leak
+    }
 
-    // TODO [T3.3] Baca satu dokumen (get() saat offline otomatis membaca cache):
-    //   val doc = currentNotes().document(id).get().await()
-    //   return if (doc.exists()) noteFromMap(doc.id, doc.data.orEmpty()) else null
-    override suspend fun getNote(id: String): Note? = throw notImplemented("T3.3")
+    // T3.3: get() saat offline otomatis membaca cache lokal
+    override suspend fun getNote(id: String): Note? {
+        val doc = currentNotes().document(id).get().await()
+        return if (doc.exists()) noteFromMap(doc.id, doc.data.orEmpty()) else null
+    }
 
-    // TODO [T3.3] Tiga fungsi tulis. PENTING: JANGAN di-await().
-    // Task Firestore baru selesai setelah SERVER mengonfirmasi; saat offline itu bisa
-    // berjam-jam dan tombol Simpan akan menggantung. Perubahan sudah langsung masuk
-    // cache lokal dan listener langsung memancarkan daftar baru (latency compensation).
-    //   addNote    : runCatching { val doc = currentNotes().document()   // ID dibuat di perangkat
-    //                              doc.set(note.toFirestoreMap()).logFailure("add"); doc.id }
-    //   updateNote : runCatching { currentNotes().document(note.id).set(note.toFirestoreMap()).logFailure("update") }
-    //   deleteNote : runCatching { currentNotes().document(id).delete().logFailure("delete") }
-    override fun addNote(note: Note): Result<String> = Result.failure(notImplemented("T3.3"))
+    // T3.3: penulisan SENGAJA tidak di-await(). Task baru selesai setelah server
+    // mengonfirmasi; saat offline tombol Simpan akan menggantung. Perubahan sudah
+    // langsung masuk cache lokal dan listener memancarkannya (latency compensation).
+    override fun addNote(note: Note): Result<String> = runCatching {
+        val doc = currentNotes().document()          // ID dibuat di perangkat, tanpa server
+        doc.set(note.toFirestoreMap()).logFailure("add")
+        doc.id
+    }
 
-    override fun updateNote(note: Note): Result<Unit> = Result.failure(notImplemented("T3.3"))
+    override fun updateNote(note: Note): Result<Unit> = runCatching {
+        currentNotes().document(note.id).set(note.toFirestoreMap()).logFailure("update")
+    }
 
-    override fun deleteNote(id: String): Result<Unit> = Result.failure(notImplemented("T3.3"))
-
-    private fun notImplemented(todo: String) = IllegalStateException("Belum diimplementasikan: TODO [$todo]")
+    override fun deleteNote(id: String): Result<Unit> = runCatching {
+        currentNotes().document(id).delete().logFailure("delete")
+    }
 
     // Sudah disediakan. Penolakan server (mis. Security Rules) baru diketahui belakangan.
     // Saat itu cache lokal dikembalikan dan listener memancarkan data yang benar.
-    @Suppress("unused")   // dipakai setelah T3.3
     private fun Task<Void>.logFailure(action: String) {
         addOnFailureListener { e -> Log.w(TAG, "$action ditolak server: ${e.message}") }
     }
@@ -96,7 +96,6 @@ class FirestoreNoteRepository @Inject constructor(
 
 class NoteAccessException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
-@Suppress("unused")   // dipakai setelah T3.2
 private fun firestoreErrorMessage(e: FirebaseFirestoreException): String = when (e.code) {
     FirebaseFirestoreException.Code.PERMISSION_DENIED ->
         "Akses ditolak server. Periksa Security Rules di Firebase Console."
