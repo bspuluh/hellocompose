@@ -1,4 +1,4 @@
-package com.example.ch05
+package com.example.ch06
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home

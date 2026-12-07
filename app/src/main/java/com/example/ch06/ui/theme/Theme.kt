@@ -1,4 +1,4 @@
-package com.example.ch05.ui.theme
+package com.example.ch06.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -23,7 +23,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun Ch05Theme(
+fun Ch06Theme(
     darkTheme:    Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit

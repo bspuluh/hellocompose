@@ -1,9 +1,5 @@
-package com.example.ch05
+package com.example.ch06
 
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -19,7 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
+import com.example.ch06.home.HomeRoute
 
 @Composable
 fun MainScreen() {
@@ -61,59 +57,28 @@ fun MainScreen() {
         NavHost(
             navController    = navController,
             startDestination = Routes.Home.route,
-            modifier         = Modifier.padding(innerPadding),
-            // Default untuk semua destinasi — dipakai saat berpindah tab
-            // Bottom Navigation (Home/Explore/Profile), fade halus karena
-            // ketiganya sederajat, bukan hubungan induk-anak.
-            enterTransition = { fadeIn(tween(200)) },
-            exitTransition  = { fadeOut(tween(200)) }
+            modifier         = Modifier.padding(innerPadding)
         ) {
-            composable(Routes.Home.route)    { HomeScreen(navController) }
+            composable(Routes.Home.route) {
+                HomeRoute(
+                    onArticleClick = { id ->
+                        navController.navigate(Routes.Detail.createRoute(id))
+                    }
+                )
+            }
             composable(Routes.Explore.route) { ExploreScreen() }
+            // TODO [T4.7] Ganti ProfileScreen() menjadi ProfileRoute(). Route-lah yang
+            //   membuat ProfileViewModel; NavController tidak diberikan ke ViewModel.
             composable(Routes.Profile.route) { ProfileScreen() }
 
             composable(
                 route     = Routes.Detail.route,
                 arguments = listOf(
                     navArgument("itemId") { type = NavType.IntType }
-                ),
-                // Tantangan deep link: myapp://article/{itemId} dicocokkan
-                // ke placeholder {itemId} yang sama dengan route biasa —
-                // baik dibuka lewat navigate() maupun dari luar app,
-                // DetailScreen menerima itemId dengan cara yang identik.
-                deepLinks = listOf(
-                    navDeepLink { uriPattern = "myapp://article/{itemId}" }
-                ),
-                // Detail adalah navigasi "masuk lebih dalam" — beda dari
-                // pindah tab, jadi dibuat geser horizontal supaya terasa
-                // seperti membuka halaman baru, bukan sekadar berganti isi.
-                enterTransition = {
-                    slideIntoContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Left,
-                        animationSpec = tween(300)
-                    )
-                },
-                exitTransition = {
-                    slideOutOfContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Left,
-                        animationSpec = tween(300)
-                    )
-                },
-                popEnterTransition = {
-                    slideIntoContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Right,
-                        animationSpec = tween(300)
-                    )
-                },
-                popExitTransition = {
-                    slideOutOfContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Right,
-                        animationSpec = tween(300)
-                    )
-                }
+                )
             ) { backStackEntry ->
                 val itemId = backStackEntry.arguments?.getInt("itemId") ?: 0
-                DetailScreen(
+                DetailRoute(
                     itemId = itemId,
                     onBack = { navController.popBackStack() }
                 )

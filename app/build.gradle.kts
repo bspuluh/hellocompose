@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace  = "com.example.ch05"
+    namespace  = "com.example.ch06"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.ch05"
+        applicationId = "com.example.ch06"
         minSdk        = 24
         targetSdk     = 34
         versionCode   = 1
@@ -58,6 +58,10 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.navigation:navigation-compose:2.8.5")
+
+    // ViewModel + StateFlow di Compose (Chapter 6)
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

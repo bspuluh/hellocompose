@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Ch05Navigation"
+rootProject.name = "Ch06MVVM"
 include(":app")

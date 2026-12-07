@@ -1,4 +1,4 @@
-package com.example.ch05
+package com.example.ch06
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +20,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+// Belum punya ViewModel sendiri — jadi bahan Tantangan Tugas Pertemuan 6.
+//
+// TODO [T4.1] Buat `profile/ProfileRepository.kt`: data class `UserProfile(username,
+//   notificationsEnabled)`, interface `ProfileRepository { fun getProfile(): UserProfile }`
+//   (sinkron, TANPA suspend, karena datanya lokal), dan `FakeProfileRepository`.
+// TODO [T4.2] Buat `profile/ProfileUiState.kt`: `username` dan `notificationsEnabled` dalam
+//   SATU data class, bukan dua mutableStateOf lepas.
+// TODO [T4.3] Buat `profile/ProfileViewModel.kt` (StateFlow + update) dengan event
+//   `onUsernameChange(String)` dan `onToggleNotification(Boolean)`.
+// TODO [T4.4] Buat `profile/ProfileViewModelFactory.kt`. Polanya sama dengan HomeViewModelFactory.
+// TODO [T4.5] Buat `profile/ProfileRoute.kt` (satu-satunya yang tahu ViewModel dan Context),
+//   lalu pindahkan composable ini ke package `profile` dan ubah menjadi
+//   ProfileScreen(uiState, onUsernameChange, onToggleNotification) yang murni presentasional:
+//   tampilkan OutlinedTextField nama pengguna dan Switch notifikasi.
+//   (T4.6 ada di di/AppContainer.kt, T4.7 ada di MainScreen.kt.)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen() {
@@ -46,12 +61,7 @@ fun ProfileScreen() {
                 style = MaterialTheme.typography.titleLarge
             )
             Text(
-                text  = "NIM: 01082240016",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text  = "S1 Informatika",
+                text  = "NIM 01082240016 · S1 Informatika",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

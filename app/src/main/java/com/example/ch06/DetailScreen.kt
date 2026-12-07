@@ -1,4 +1,4 @@
-package com.example.ch05
+package com.example.ch06
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,14 +19,25 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.ch06.data.Article
 
+// Route: mengambil artikel dari cache repository lewat AppContainer
+@Composable
+fun DetailRoute(itemId: Int, onBack: () -> Unit) {
+    val app = LocalContext.current.applicationContext as MainApplication
+    val article = app.container.articleRepository
+        .getCachedArticles()
+        .firstOrNull { it.id == itemId }
+
+    DetailScreen(article = article, onBack = onBack)
+}
+
+// Screen murni presentasional: hanya menerima data, tidak tahu soal repository
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailScreen(itemId: Int, onBack: () -> Unit) {
-    // Cari artikel dari data dummy berdasarkan argument yang diterima
-    val article = dummyArticles.firstOrNull { it.id == itemId }
-
+fun DetailScreen(article: Article?, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -53,6 +64,12 @@ fun DetailScreen(itemId: Int, onBack: () -> Unit) {
                 Text(
                     text  = article.title,
                     style = MaterialTheme.typography.headlineSmall
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text  = article.category,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider()

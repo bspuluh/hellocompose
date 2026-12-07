@@ -1,4 +1,4 @@
-package com.example.ch05
+package com.example.ch06
 
 // Semua route didefinisikan sebagai konstanta agar terhindar dari typo
 sealed class Routes(val route: String) {
