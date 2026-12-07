@@ -79,10 +79,10 @@ class ProfileViewModel @Inject constructor(
     // Dari Photo Picker maupun kamera: cukup tampilkan preview dulu.
     // Upload baru terjadi setelah pengguna menekan "Unggah".
     fun onPhotoSelected(uri: String) {
-        // TODO [T2.2] Tampilkan preview (BELUM upload):
-        //   1. Abaikan jika _uiState.value.isBusy (sedang kompres/upload).
-        //   2. savedStateHandle[KEY_SELECTED_PHOTO] = uri   -> tahan process death
-        //   3. _uiState.update { it.copy(selectedPhoto = uri, compressionInfo = null, errorMessage = null) }
+        // T2.2
+        if (_uiState.value.isBusy) return
+        savedStateHandle[KEY_SELECTED_PHOTO] = uri          // tahan process death
+        _uiState.update { it.copy(selectedPhoto = uri, compressionInfo = null, errorMessage = null) }
     }
 
     fun cancelSelection() {
@@ -98,19 +98,41 @@ class ProfileViewModel @Inject constructor(
         uploadJob = viewModelScope.launch {
             _uiState.update { it.copy(isCompressing = true, errorMessage = null) }
             try {
-                // TODO [T4.4] Lengkapi tiga langkah ini:
-                //   1. val image = imageCompressor.compress(uri)
-                //      -> isCompressing = false, uploadProgress = 0f,
-                //         compressionInfo = compressionSummary(image.originalWidth, ..., image.bytes.size.toLong())
-                //   2. photoStorage.uploadProfilePhoto(image.bytes).collect { event -> when (event) {
-                //        is UploadEvent.Progress -> uploadProgress = event.fraction
-                //        is UploadEvent.Done     -> langkah 3 } }
-                //   3. val now = clock.now()
-                //      profileRepository.updatePhotoUrl(event.downloadUrl, now).getOrThrow()
-                //      savedStateHandle[KEY_SELECTED_PHOTO] = null
-                //      -> photoUrl = event.downloadUrl, photoUpdatedAt = now, selectedPhoto = null,
-                //         uploadProgress = null, message = "Foto profil diperbarui"
-                throw NotImplementedError("Belum diimplementasikan: TODO [T4.4]")
+                // T4.4 langkah 1: kompres dulu, JANGAN upload foto asli
+                val image = imageCompressor.compress(uri)
+                _uiState.update {
+                    it.copy(
+                        isCompressing = false,
+                        uploadProgress = 0f,
+                        compressionInfo = compressionSummary(
+                            image.originalWidth, image.originalHeight,
+                            image.width, image.height, image.bytes.size.toLong()
+                        )
+                    )
+                }
+
+                // Langkah 2: upload dengan progres. Langkah 3: simpan URL ke Firestore.
+                photoStorage.uploadProfilePhoto(image.bytes).collect { event ->
+                    when (event) {
+                        is UploadEvent.Progress ->
+                            _uiState.update { it.copy(uploadProgress = event.fraction) }
+
+                        is UploadEvent.Done -> {
+                            val now = clock.now()
+                            profileRepository.updatePhotoUrl(event.downloadUrl, now).getOrThrow()
+                            savedStateHandle[KEY_SELECTED_PHOTO] = null
+                            _uiState.update {
+                                it.copy(
+                                    photoUrl = event.downloadUrl,
+                                    photoUpdatedAt = now,
+                                    selectedPhoto = null,
+                                    uploadProgress = null,
+                                    message = "Foto profil diperbarui"
+                                )
+                            }
+                        }
+                    }
+                }
             } catch (e: CancellationException) {
                 _uiState.update { it.copy(isCompressing = false, uploadProgress = null) }
                 throw e

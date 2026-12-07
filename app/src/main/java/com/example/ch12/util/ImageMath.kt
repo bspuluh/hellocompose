@@ -15,10 +15,15 @@ fun decodedSizeBytes(width: Int, height: Int): Long = width.toLong() * height * 
 // inSampleSize = n berarti hanya 1 dari n piksel (per sisi) yang didekode.
 // Dipilih pangkat 2 terbesar yang membuat sisi TERPENDEK masih >= reqSize,
 // karena foto profil dipotong persegi dari sisi terpendek.
-// TODO [T4.1] Mulai dari 1; selama minOf(width, height) / (inSampleSize * 2) >= reqSize,
-//   kalikan inSampleSize dengan 2. Contoh: (4000, 3000, 400) -> 4.
-fun calculateInSampleSize(width: Int, height: Int, reqSize: Int): Int =
-    TODO("T4.1 calculateInSampleSize")
+// T4.1. Contoh: (4000, 3000, 400) -> 4 (sisi terpendek 3000/4 = 750 >= 400; /8 = 375 < 400)
+fun calculateInSampleSize(width: Int, height: Int, reqSize: Int): Int {
+    val shortest = minOf(width, height)
+    var inSampleSize = 1
+    while (shortest / (inSampleSize * 2) >= reqSize) {
+        inSampleSize *= 2
+    }
+    return inSampleSize
+}
 
 data class SquareCrop(val left: Int, val top: Int, val size: Int)
 

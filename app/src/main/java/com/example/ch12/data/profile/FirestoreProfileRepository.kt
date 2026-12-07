@@ -5,6 +5,8 @@ import com.example.ch12.data.auth.AuthRepository
 import com.example.ch12.data.model.UserProfile
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import com.example.ch12.data.note.NotSignedInException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -48,13 +50,13 @@ class FirestoreProfileRepository @Inject constructor(
         awaitClose { registration.remove() }
     }.distinctUntilChanged()
 
-    // TODO [T4.5] Simpan REFERENSI foto ke users/{uid}, TANPA await() (sama dengan Ch11):
-    //   runCatching {
-    //     val uid = authRepository.currentUser?.uid ?: throw NotSignedInException()
-    //     profileOf(uid).set(photoFieldsOf(photoUrl, updatedAt), SetOptions.merge())
-    //       .addOnFailureListener { e -> Log.w(TAG, "Profil ditolak server: ${e.message}") }
-    //   }
-    //   merge(): field lain di dokumen (jika nanti ada) tidak ikut terhapus.
-    override fun updatePhotoUrl(photoUrl: String, updatedAt: Long): Result<Unit> =
-        Result.failure(NotImplementedError("Belum diimplementasikan: TODO [T4.5]"))
+    // T4.5: hanya REFERENSI (URL) yang disimpan di Firestore, bukan fotonya.
+    // Tanpa await() seperti Ch11: masuk cache lokal dulu, server menyusul.
+    // merge(): field lain di dokumen (jika nanti ada) tidak ikut terhapus.
+    override fun updatePhotoUrl(photoUrl: String, updatedAt: Long): Result<Unit> = runCatching {
+        val uid = authRepository.currentUser?.uid ?: throw NotSignedInException()
+        profileOf(uid).set(photoFieldsOf(photoUrl, updatedAt), SetOptions.merge())
+            .addOnFailureListener { e -> Log.w(TAG, "Profil ditolak server: ${e.message}") }
+        Unit
+    }
 }
