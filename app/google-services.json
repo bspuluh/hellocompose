@@ -1,26 +1,21 @@
 {
   "project_info": {
-    "project_number": "000000000000",
-    "project_id": "ganti-dengan-proyek-firebase-anda",
-    "storage_bucket": "ganti-dengan-proyek-firebase-anda.appspot.com"
+    "project_number": "230574891888",
+    "project_id": "catatanku-cloud-p11",
+    "storage_bucket": "catatanku-cloud-p11.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "mobilesdk_app_id": "1:230574891888:android:2f9ea7a1337c12a489a5b5",
         "android_client_info": {
           "package_name": "com.example.ch11"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "000000000000-placeholder.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "PLACEHOLDER_GANTI_DENGAN_FILE_DARI_FIREBASE_CONSOLE"
+          "current_key": "AIzaSyC6EX7zRro0leGlR9zFhQiur8GyHOs01iE"
         }
       ],
       "services": {
