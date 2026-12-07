@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Ch10KabarKini"
+rootProject.name = "Ch11StarterCatatanKuCloud"
 include(":app")

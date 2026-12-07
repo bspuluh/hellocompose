@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Wajib untuk semua akses jaringan (Retrofit dan Coil) -->
+    <!-- Firebase Auth dan Firestore membutuhkan internet -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -9,7 +9,7 @@
         android:allowBackup="true"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Ch10">
+        android:theme="@style/Theme.Ch11">
         <activity
             android:name=".MainActivity"
             android:exported="true"
