@@ -25,7 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.hellocompose.ch02.Pertemuan2Screen
+import com.example.hellocompose.ch03.Pertemuan3Screen
 import com.example.hellocompose.ui.theme.HelloComposeTheme
 
 class MainActivity : ComponentActivity() {
@@ -35,7 +35,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             HelloComposeTheme {
                 // Pertemuan 1: ProfileScreen()
-                Pertemuan2Screen()
+                // Pertemuan 2: Pertemuan2Screen()
+                Pertemuan3Screen()
             }
         }
     }
@@ -69,6 +70,11 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
             )
             Text(
                 text = "NIM: 01082240016",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = "S1 Informatika",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
